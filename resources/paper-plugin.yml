@@ -1,0 +1,5 @@
+name: DrillEnchant
+version: 1.0.0
+main: dev.example.drill.DrillPlugin
+bootstrapper: dev.example.drill.DrillBootstrap
+api-version: "26.3"
