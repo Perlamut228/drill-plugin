@@ -9,7 +9,6 @@ import io.papermc.paper.registry.event.RegistryEvents;
 import io.papermc.paper.registry.keys.EnchantmentKeys;
 import io.papermc.paper.registry.keys.tags.EnchantmentTagKeys;
 import io.papermc.paper.registry.keys.tags.ItemTypeTagKeys;
-import io.papermc.paper.tag.TagEntry;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -46,7 +45,7 @@ public class DrillBootstrap implements PluginBootstrap {
             LifecycleEvents.TAGS.postFlatten(RegistryKey.ENCHANTMENT),
             event -> event.registrar().addToTag(
                 EnchantmentTagKeys.IN_ENCHANTING_TABLE,
-                Set.of(TagEntry.valueEntry(EnchantmentKeys.create(DRILL_KEY)))
+                Set.of(EnchantmentKeys.create(DRILL_KEY))
             )
         );
     }
