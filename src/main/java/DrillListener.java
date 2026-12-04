@@ -31,8 +31,6 @@ public class DrillListener implements Listener {
     private final DrillPlugin plugin;
     private final Enchantment drill;
     private final NamespacedKey disabledKey;
-
-    /** Защита от рекурсии: наши собственные BlockBreakEvent не должны запускать бур снова */
     private final Set<UUID> working = new HashSet<>();
 
     public DrillListener(DrillPlugin plugin, Enchantment drill) {
@@ -41,11 +39,9 @@ public class DrillListener implements Listener {
         this.disabledKey = new NamespacedKey(plugin, "drill_disabled");
     }
 
-    // ───────────── Переключение: Shift + ПКМ ─────────────
-
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return; // событие приходит дважды (обе руки)
+        if (event.getHand() != EquipmentSlot.HAND) return;
         if (event.getAction() != Action.RIGHT_CLICK_AIR
                 && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 
@@ -84,8 +80,6 @@ public class DrillListener implements Listener {
                 .has(disabledKey, PersistentDataType.BYTE);
     }
 
-    // ───────────── Сам бур 3x3x1 ─────────────
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
@@ -93,7 +87,7 @@ public class DrillListener implements Listener {
 
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (tool.isEmpty() || !tool.containsEnchantment(drill)) return;
-        if (isDisabled(tool)) return; // бур выключен
+        if (isDisabled(tool)) return;
 
         Block origin = event.getBlock();
 
@@ -111,25 +105,4 @@ public class DrillListener implements Listener {
                 plugin.getServer().getPluginManager().callEvent(sub);
                 if (sub.isCancelled()) continue;
 
-                if (player.getGameMode() == GameMode.CREATIVE) {
-                    target.setType(Material.AIR);
-                } else {
-                    target.breakNaturally(tool, true);
-                    player.damageItemStack(tool, 1);
-                    if (tool.isEmpty()) break;
-                }
-            }
-        } finally {
-            working.remove(player.getUniqueId());
-        }
-    }
-
-    private boolean canDrill(Block block, ItemStack tool) {
-        if (block.isEmpty() || block.isLiquid()) return false;
-        if (block.getType().getHardness() < 0) return false;
-        return block.isPreferredTool(tool);
-    }
-
-    private Set<Block> getPlane(Block center, BlockFace face) {
-        Set<Block> blocks = new HashSet<>();
-        for (int a = -1; a <= 1; a++) {
+                if (player.getGameMode() ==
